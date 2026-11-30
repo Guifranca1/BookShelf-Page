@@ -3,42 +3,180 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minha Biblioteca - 2025</title>
+    <title>Minha Biblioteca</title>
+    <meta name="description" content="Minha estante virtual: livros que li, estou lendo e quero ler.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+    <script src="data.js" defer></script>
+    <script src="script.js" defer></script>
 </head>
 <body>
-    <header>
-        <h1>📚 Minha Biblioteca de Livros - 2025 (AI Generated) </h1>
-        <p>Bem-vindo à minha estante virtual! Clique nas categorias para ver os livros.</p>
-        <div style="margin-bottom: 20px;">
-            <button onclick="sortBooks('title')">Ordenar por Título</button>
-            <button onclick="sortBooks('author')">Ordenar por Autor</button>
-            <button onclick="sortBooks('year')">Ordenar por Ano</button>
-            <button onclick="showAddBookForm()">Adicionar Novo Livro</button>
+    <header class="hero wrap">
+        <div class="hero__top">
+            <div>
+                <p class="eyebrow">Estante virtual</p>
+                <h1>Minha Biblioteca</h1>
+                <p class="lede">Os livros que li, estou lendo e quero ler.</p>
+            </div>
+            <div class="hero__actions">
+                <button class="btn btn--primary" id="btn-add" type="button">
+                    <span aria-hidden="true">＋</span> Adicionar livro
+                </button>
+                <details class="menu" id="menu">
+                    <summary class="btn btn--ghost btn--icon" aria-label="Mais opções" title="Mais opções">⋯</summary>
+                    <div class="menu__panel">
+                        <button type="button" data-action="export">⬇&nbsp; Exportar data.js</button>
+                        <button type="button" data-action="import">⬆&nbsp; Importar backup</button>
+                        <button type="button" data-action="goodreads">📥&nbsp; Importar CSV do Goodreads</button>
+                        <hr>
+                        <button type="button" data-action="reset" class="is-danger">↺&nbsp; Voltar aos dados publicados</button>
+                    </div>
+                </details>
+            </div>
         </div>
+        <dl class="stats" id="stats"></dl>
     </header>
 
-    <div id="categories"></div>
+    <div class="wrap">
+        <div class="notice" id="notice" hidden>
+            <span>Você tem alterações salvas só neste navegador. Exporte o <code>data.js</code> e suba no GitHub para publicá-las.</span>
+            <button type="button" class="btn btn--small" data-action="export">Exportar data.js</button>
+        </div>
 
-    <div id="add-book-form" style="display: none; margin-top: 20px; background-color: #2a2a2a; padding: 15px; border: 1px solid #444; border-radius: 5px;">
-        <h2>Adicionar Novo Livro</h2>
-        <input type="text" id="new-title" placeholder="Título" style="width: 100%; margin-bottom: 5px; padding: 5px;">
-        <input type="text" id="new-author" placeholder="Autor" style="width: 100%; margin-bottom: 5px; padding: 5px;">
-        <input type="text" id="new-isbn" placeholder="ISBN (opcional)" style="width: 100%; margin-bottom: 5px; padding: 5px;">
-        <input type="number" id="new-pages" placeholder="Número de Páginas" style="width: 100%; margin-bottom: 5px; padding: 5px;">
-        <input type="number" id="new-year" placeholder="Ano de Publicação" style="width: 100%; margin-bottom: 5px; padding: 5px;">
-        <select id="new-status" style="width: 100%; margin-bottom: 5px; padding: 5px;">
-            <option value="read">Lido</option>
-            <option value="currently-reading">Em Leitura</option>
-            <option value="to-read">Não Lido</option>
-        </select>
-        <input type="text" id="new-category" placeholder="Categoria (ou nova categoria)" style="width: 100%; margin-bottom: 5px; padding: 5px;">
-        <input type="text" id="new-image" placeholder="URL da Imagem (opcional)" style="width: 100%; margin-bottom: 5px; padding: 5px;">
-        <textarea id="new-review" placeholder="Resenha (opcional)" style="width: 100%; margin-bottom: 5px; padding: 5px; height: 50px;"></textarea>
-        <button onclick="addBook()">Adicionar Livro</button>
-        <button onclick="hideAddBookForm()">Cancelar</button>
+        <section class="toolbar" aria-label="Filtros">
+            <label class="search">
+                <span class="sr-only">Buscar</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" id="search" placeholder="Buscar por título, autor ou ISBN…  ( / )" autocomplete="off">
+            </label>
+            <div class="segmented" id="status-filter" role="group" aria-label="Filtrar por status">
+                <button type="button" data-status="all">Todos</button>
+                <button type="button" data-status="read">Lidos</button>
+                <button type="button" data-status="currently-reading">Lendo</button>
+                <button type="button" data-status="to-read">Quero ler</button>
+            </div>
+            <label class="select">
+                <span class="sr-only">Ordenar</span>
+                <select id="sort">
+                    <option value="title">Título (A–Z)</option>
+                    <option value="author">Autor (A–Z)</option>
+                    <option value="year">Ano (mais recente)</option>
+                    <option value="rating">Minha avaliação</option>
+                    <option value="added">Adicionados recentemente</option>
+                </select>
+            </label>
+        </section>
+
+        <nav class="chips" id="category-chips" aria-label="Categorias"></nav>
+
+        <main id="shelves"></main>
+
+        <footer class="footer">
+            Feito com HTML, CSS e JavaScript puro · capas e busca via Google Books e Open Library
+        </footer>
     </div>
 
-    <script src="script.js" defer></script>
+    <!-- Detalhes do livro -->
+    <dialog class="modal modal--detail" id="detail-dialog" aria-label="Detalhes do livro"></dialog>
+
+    <!-- Adicionar / editar livro -->
+    <dialog class="modal" id="form-dialog" aria-labelledby="form-title">
+        <form id="book-form" novalidate>
+            <header class="modal__head">
+                <h2 id="form-title">Adicionar livro</h2>
+                <button type="button" class="icon-btn" data-close aria-label="Fechar">✕</button>
+            </header>
+
+            <div class="modal__body">
+                <section class="lookup" id="lookup">
+                    <label for="lookup-q">Busque pelo título, autor ou ISBN para preencher tudo automaticamente</label>
+                    <div class="lookup__bar">
+                        <input type="search" id="lookup-q" placeholder="Ex.: Cosmos Carl Sagan  ou  9780375508325" autocomplete="off">
+                        <button type="button" class="btn" id="lookup-btn">Buscar</button>
+                    </div>
+                    <div class="lookup__results" id="lookup-results" aria-live="polite"></div>
+                </section>
+
+                <div class="form-grid">
+                    <div class="cover-field">
+                        <div class="cover-drop" id="cover-drop" tabindex="0" role="button" aria-label="Enviar imagem da capa">
+                            <img id="cover-preview" alt="Prévia da capa" hidden>
+                            <span class="cover-drop__hint" id="cover-hint">
+                                <strong>Capa</strong>
+                                Arraste uma imagem, cole com Ctrl+V ou clique para escolher
+                            </span>
+                        </div>
+                        <input type="file" id="cover-file" accept="image/*" hidden>
+                        <input type="url" id="f-cover" placeholder="…ou cole a URL da imagem">
+                        <div class="cover-actions">
+                            <button type="button" class="link-btn" id="cover-isbn">Buscar capa pelo ISBN</button>
+                            <button type="button" class="link-btn" id="cover-clear">Remover</button>
+                        </div>
+                    </div>
+
+                    <div class="fields">
+                        <label class="field full">
+                            <span>Título *</span>
+                            <input type="text" id="f-title" required>
+                        </label>
+                        <label class="field full">
+                            <span>Subtítulo</span>
+                            <input type="text" id="f-subtitle">
+                        </label>
+                        <label class="field full">
+                            <span>Autor(es) *</span>
+                            <input type="text" id="f-author" required>
+                        </label>
+                        <label class="field">
+                            <span>Categoria *</span>
+                            <input type="text" id="f-category" list="category-list" required placeholder="Escolha ou crie">
+                            <datalist id="category-list"></datalist>
+                        </label>
+                        <label class="field">
+                            <span>Status</span>
+                            <select id="f-status">
+                                <option value="to-read">Quero ler</option>
+                                <option value="currently-reading">Lendo</option>
+                                <option value="read">Lido</option>
+                            </select>
+                        </label>
+                        <label class="field">
+                            <span>Ano</span>
+                            <input type="number" id="f-year" inputmode="numeric" min="0" max="2100">
+                        </label>
+                        <label class="field">
+                            <span>Páginas</span>
+                            <input type="number" id="f-pages" inputmode="numeric" min="0">
+                        </label>
+                        <label class="field">
+                            <span>ISBN</span>
+                            <input type="text" id="f-isbn" inputmode="numeric">
+                        </label>
+                        <div class="field">
+                            <span>Avaliação</span>
+                            <div class="star-input" id="f-rating" role="group" aria-label="Avaliação"></div>
+                        </div>
+                        <label class="field full">
+                            <span>Minhas notas / resenha</span>
+                            <textarea id="f-review" rows="4" placeholder="O que achou? Trechos favoritos, ideias…"></textarea>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="modal__foot">
+                <button type="button" class="btn btn--danger" id="btn-delete" hidden>Excluir</button>
+                <span class="spacer"></span>
+                <button type="button" class="btn btn--ghost" data-close>Cancelar</button>
+                <button type="submit" class="btn btn--primary">Salvar livro</button>
+            </footer>
+        </form>
+    </dialog>
+
+    <input type="file" id="file-import" accept=".json,.js,application/json,text/javascript" hidden>
+    <input type="file" id="file-goodreads" accept=".csv,text/csv" hidden>
 </body>
 </html>
